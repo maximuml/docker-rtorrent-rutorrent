@@ -8,6 +8,8 @@ $jResult .= "plugin.usenetSettings = " . JSON::safeEncode([
     "groups" => $usenetDefaultGroups,
     "outdir" => $usenetDefaultOutdir,
     "par2" => $usenetDefaultPar2 ? 1 : 0,
+    "archive" => $usenetDefaultArchive ? 1 : 0,
+    "volume" => $usenetArchiveVolumeSize,
     "redundancy" => $usenetPar2Redundancy,
 ]) . ";";
 

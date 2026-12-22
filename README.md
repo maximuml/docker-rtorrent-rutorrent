@@ -359,6 +359,13 @@ window shows posting progress and offers the resulting NZB for download. The
 output directory field is optional; leave it empty to keep the NZB only as a
 task artifact.
 
+The dialog can also pack the torrent into split archive volumes before posting.
+The image uses multi-volume 7z archives; if a `rar` executable is supplied in
+`PATH` (the image itself does not redistribute the proprietary RAR archiver),
+RAR volumes are used instead. Volumes are created in store mode (no compression)
+and removed after the post. Archiving temporarily needs free disk space
+comparable to the torrent size.
+
 ### Increase Docker timeout to allow rTorrent to shutdown gracefully
 
 The image uses native s6-overlay v3 services. During shutdown, rTorrent receives

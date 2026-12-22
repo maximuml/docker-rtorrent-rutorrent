@@ -231,6 +231,7 @@ RUN echo "net.core.rmem_max = 67108864" >> /etc/sysctl.conf \
   && sysctl -p
 
 RUN apk --update --no-cache add \
+    7zip \
     apache2-utils \
     bash \
     bind-tools \

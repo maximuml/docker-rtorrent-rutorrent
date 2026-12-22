@@ -34,6 +34,8 @@ theWebUI.usenetPost = function() {
 			groups: groups,
 			outdir: $('#usenet_outdir').val().trim(),
 			par2: $('#usenet_par2').prop('checked') ? 1 : 0,
+			archive: $('#usenet_archive').prop('checked') ? 1 : 0,
+			volume: $('#usenet_volume').val().trim(),
 			redundancy: $('#usenet_redundancy').val().trim(),
 		},
 		{
@@ -89,6 +91,21 @@ plugin.onLangLoaded = function() {
 			),
 		),
 		$("<fieldset>").append(
+			$("<legend>").text(theUILang.usenetArchive),
+			$("<div>").addClass("row").append(
+				$("<div>").addClass("col-12 col-md-6").append(
+					$("<input>").attr({type: "checkbox", id: "usenet_archive"}),
+					$("<label>").attr({for: "usenet_archive"}).text(theUILang.usenetArchiveEnabled),
+				),
+				$("<div>").addClass("col-12 col-md-3").append(
+					$("<label>").attr({for: "usenet_volume"}).text(theUILang.usenetArchiveVolume),
+				),
+				$("<div>").addClass("col-12 col-md-3").append(
+					$("<input>").attr({type: "text", id: "usenet_volume", maxlength: 10}),
+				),
+			),
+		),
+		$("<fieldset>").append(
 			$("<legend>").text(theUILang.usenetPar2),
 			$("<div>").addClass("row").append(
 				$("<div>").addClass("col-12 col-md-6").append(
@@ -116,11 +133,16 @@ plugin.onLangLoaded = function() {
 		$('#usenet_groups').val(plugin.usenetSettings.groups || 'alt.binaries.test');
 		$('#usenet_outdir').val(plugin.usenetSettings.outdir || '');
 		$('#usenet_par2').prop('checked', plugin.usenetSettings.par2 != 0);
+		$('#usenet_archive').prop('checked', plugin.usenetSettings.archive != 0);
+		$('#usenet_volume').val(plugin.usenetSettings.volume || '100M').prop('disabled', plugin.usenetSettings.archive == 0);
 		$('#usenet_redundancy').val(plugin.usenetSettings.redundancy || '10%').prop('disabled', plugin.usenetSettings.par2 == 0);
 	});
 
 	$('#usenet_par2').on('change', function() {
 		$('#usenet_redundancy').prop('disabled', !$(this).prop('checked'));
+	});
+	$('#usenet_archive').on('change', function() {
+		$('#usenet_volume').prop('disabled', !$(this).prop('checked'));
 	});
 
 	$('#tsk_btns').prepend(

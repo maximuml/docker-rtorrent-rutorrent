@@ -4,6 +4,7 @@ require_once(dirname(__FILE__) . "/../../php/xmlrpc.php");
 require_once(dirname(__FILE__) . "/../../php/rtorrent.php");
 require_once(dirname(__FILE__) . "/../../php/cache.php");
 require_once(dirname(__FILE__) . "/../../php/settings.php");
+require_once(dirname(__FILE__) . "/../../php/which.php");
 require_once(dirname(__FILE__) . '/../_task/task.php');
 eval(FileUtil::getPluginConf('usenet'));
 
@@ -143,6 +144,17 @@ if (isset($_REQUEST['cmd'])) {
                     break;
                 }
 
+                $archive = isset($_REQUEST['archive']) && $_REQUEST['archive'] == '1';
+                $archiveVolume = strtoupper(trim($_REQUEST['volume'] ?? $usenetArchiveVolumeSize));
+                if (!preg_match('/^[1-9]\d{0,4}[KMG]$/', $archiveVolume)) {
+                    $ret = usenetTaskError("Invalid archive volume size");
+                    break;
+                }
+                if ($archive && !findEXE($pathToRar) && !findEXE($pathTo7z)) {
+                    $ret = usenetTaskError("Neither rar nor 7z is available");
+                    break;
+                }
+
                 $task = new rTask([
                     'arg' => $torrent["name"],
                     'requester' => 'usenet',
@@ -181,7 +193,12 @@ if (isset($_REQUEST['cmd'])) {
                     . ' ' . escapeshellarg($pathToParpar)
                     . ' ' . escapeshellarg($redundancy)
                     . ' ' . escapeshellarg($usenetPar2SliceSize)
-                    . ' ' . escapeshellarg($usenetPar2Memory);
+                    . ' ' . escapeshellarg($usenetPar2Memory)
+                    . ' ' . escapeshellarg($archive ? '1' : '0')
+                    . ' ' . escapeshellarg($archiveVolume)
+                    . ' ' . escapeshellarg($pathToRar)
+                    . ' ' . escapeshellarg($pathTo7z)
+                    . ' ' . escapeshellarg($nzbBase);
 
                 $ret = $task->start($commands, rTask::FLG_STRIP_LOGS | rTask::FLG_REMOVE_ASCII);
                 break;
