@@ -4,35 +4,35 @@
 ARG CARES_VERSION=1.34.9
 ARG CARES_SHA256=9364b70a12eb59a06830fb488d9357f90100dff0d98b23ea3593a183d43e6f2f
 # renovate: datasource=custom.release-archive depName=curl/curl
-ARG CURL_VERSION=8.23.0
-ARG CURL_SHA256=e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49
+ARG CURL_VERSION=8.24.0
+ARG CURL_SHA256=879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4
 
 # renovate: datasource=github-tags depName=rakshasa/libtorrent
-ARG LIBTORRENT_VERSION=v0.16.28
-ARG LIBTORRENT_COMMIT=392030e0fddbe4e423d059d9322382cf44aaaaf6
+ARG LIBTORRENT_VERSION=v0.16.29
+ARG LIBTORRENT_COMMIT=d23f5ef5d4b91c7592e16f9a72c13e7d537a9ca6
 # renovate: datasource=github-tags depName=rakshasa/rtorrent
-ARG RTORRENT_VERSION=v0.16.28
-ARG RTORRENT_COMMIT=0c23d278a7838402d4cec9689bf71e051332be67
+ARG RTORRENT_VERSION=v0.16.29
+ARG RTORRENT_COMMIT=d6161bc56fab64dd2a6e4e0a39bf9fa2741c9227
 
 # renovate: datasource=github-tags depName=pobrn/mktorrent
 ARG MKTORRENT_VERSION=v1.1
 ARG MKTORRENT_COMMIT=b20ef699b4ee5ded2f078ead776c7deac969e19a
 
 # renovate: datasource=github-tags depName=Novik/ruTorrent
-ARG RUTORRENT_VERSION=v5.3.25
-ARG RUTORRENT_COMMIT=91f966a01bc35a25598ce7f024855625113b31d7
+ARG RUTORRENT_VERSION=v5.3.29
+ARG RUTORRENT_COMMIT=67665789fb0f254fc993e6083c90c95afd3ad3d1
 # renovate: datasource=github-tags depName=tomcdj71/dumptorrent
 ARG DUMPTORRENT_VERSION=v1.7.0
 ARG DUMPTORRENT_COMMIT=ddf988d3099637c93dc0247854ca711c0a2a0289
 # renovate: datasource=custom.unrar depName=unrar
-ARG UNRAR_VERSION=7.3.2
+ARG UNRAR_VERSION=7.3.3
 # renovate: datasource=npm depName=nyuu
 ARG NYUU_VERSION=0.4.2
 # renovate: datasource=npm depName=@animetosho/parpar
 ARG PARPAR_VERSION=0.4.6
 
 # renovate: datasource=docker depName=alpine versioning=docker
-ARG ALPINE_VERSION=3.24
+ARG ALPINE_VERSION=3.25
 
 FROM tianon/gosu:latest AS gosu
 
