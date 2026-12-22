@@ -19,6 +19,25 @@ plugin.showUsenet = function(hash) {
 	theDialogManager.show('dlg_usenet');
 }
 
+theWebUI.usenetTest = function() {
+	const button = $('#usenet_test');
+	button.prop('disabled', true);
+	$.ajax({
+		url: 'plugins/usenet/action.php',
+		method: 'POST',
+		data: {cmd: 'test'},
+		dataType: 'json',
+		timeout: 20000,
+	}).done(function(res) {
+		const ok = res && Number(res.status) === 0;
+		noty((res && res.message) || theUILang.usenetTestFailed, ok ? 'success' : 'error');
+	}).fail(function() {
+		noty(theUILang.usenetTestFailed, 'error');
+	}).always(function() {
+		button.prop('disabled', false);
+	});
+}
+
 theWebUI.usenetPost = function() {
 	const comment = $('#usenet_comment').val().trim();
 	const groups = $('#usenet_groups').val().trim();
@@ -122,6 +141,7 @@ plugin.onLangLoaded = function() {
 		),
 	);
 	const buttons = $("<div>").addClass("buttons-list").append(
+		$("<button>").attr({type: "button", id: "usenet_test"}).on("click", () => { theWebUI.usenetTest(); return false; }).text(theUILang.usenetTest),
 		$("<button>").attr({type: "button"}).addClass("OK").on("click", () => { theWebUI.usenetPost(); return false; }).text(theUILang.usenetPost),
 		$("<button>").attr({type: "button"}).addClass("Cancel").text(theUILang.Cancel),
 	);

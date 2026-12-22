@@ -354,7 +354,9 @@ chmod 600 /data/rutorrent/usenet/nyuu.json
 
 The NNTP password stays in this server-side file: it is not sent to the
 browser, stored in task parameters, or written to task logs. After restart,
-right-click a completed torrent and choose **Upload to Usenet...**. The task
+right-click a completed torrent and choose **Upload to Usenet...**. Use
+**Test NNTP** in the dialog to verify server connectivity, authentication and
+whether the server accepts posting before starting a large upload. The task
 window shows posting progress and offers the resulting NZB for download. The
 output directory field is optional; leave it empty to keep the NZB only as a
 task artifact.

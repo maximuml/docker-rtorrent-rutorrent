@@ -66,9 +66,147 @@ function usenetNzbBaseName($name, $hash)
     return($name);
 }
 
+function usenetNntpLine($fp)
+{
+    $line = fgets($fp, 8192);
+    if ($line === false) {
+        throw new Exception("No response from NNTP server");
+    }
+    return(trim($line));
+}
+
+function usenetNntpWrite($fp, $line)
+{
+    if (fwrite($fp, $line . "\r\n") === false) {
+        throw new Exception("Can't write to NNTP server");
+    }
+}
+
+function usenetNntpCode($line)
+{
+    return(substr($line, 0, 3));
+}
+
+function usenetTestNntp($configPath)
+{
+    if (empty($configPath) || !is_file($configPath)) {
+        return([ "status" => 1, "message" => "Nyuu config is missing" ]);
+    }
+    $config = json_decode((string)file_get_contents($configPath), true);
+    if (!is_array($config)) {
+        return([ "status" => 1, "message" => "Nyuu config is not valid JSON" ]);
+    }
+
+    $host = trim((string)($config['host'] ?? ''));
+    $port = intval($config['port'] ?? (!empty($config['ssl']) ? 563 : 119));
+    if ($host === '' || preg_match('/[\r\n]/', $host) || $port < 1 || $port > 65535) {
+        return([ "status" => 1, "message" => "Invalid NNTP host or port" ]);
+    }
+
+    $ssl = !empty($config['ssl']);
+    $context = stream_context_create([
+        'ssl' => [
+            'verify_peer' => empty($config['ignore-cert']),
+            'verify_peer_name' => empty($config['ignore-cert']),
+        ],
+    ]);
+    $remote = ($ssl ? 'ssl' : 'tcp') . '://' . $host . ':' . $port;
+
+    try {
+        $fp = @stream_socket_client($remote, $errno, $errstr, 8, STREAM_CLIENT_CONNECT, $context);
+        if (!$fp) {
+            throw new Exception("Can't connect to NNTP server: " . ($errstr ?: (string)$errno));
+        }
+        stream_set_timeout($fp, 8);
+
+        $banner = usenetNntpLine($fp);
+        $bannerCode = usenetNntpCode($banner);
+        if ($bannerCode !== '200' && $bannerCode !== '201') {
+            throw new Exception("Unexpected NNTP banner: " . $banner);
+        }
+
+        $user = trim((string)($config['user'] ?? ''));
+        $password = (string)($config['password'] ?? '');
+        $credentialsConfigured = $user !== '';
+        if ($credentialsConfigured) {
+            if (preg_match('/[\r\n]/', $user) || preg_match('/[\r\n]/', $password)) {
+                throw new Exception("Invalid NNTP credentials in config");
+            }
+            usenetNntpWrite($fp, 'AUTHINFO USER ' . $user);
+            $response = usenetNntpLine($fp);
+            $code = usenetNntpCode($response);
+            if ($code === '381') {
+                usenetNntpWrite($fp, 'AUTHINFO PASS ' . $password);
+                $response = usenetNntpLine($fp);
+                $code = usenetNntpCode($response);
+            }
+            if ($code !== '281') {
+                throw new Exception("NNTP authentication failed: " . $response);
+            }
+        }
+
+        $postCapability = null;
+        usenetNntpWrite($fp, 'CAPABILITIES');
+        $response = usenetNntpLine($fp);
+        if (usenetNntpCode($response) === '101') {
+            $postCapability = false;
+            while (($line = usenetNntpLine($fp)) !== '.') {
+                if (strtoupper(trim(explode(' ', trim($line))[0])) === 'POST') {
+                    $postCapability = true;
+                }
+            }
+        }
+
+        $postProbe = null;
+        // An article is published only after the terminating dot, so closing
+        // after a 340 response is a safe posting-permission probe.
+        usenetNntpWrite($fp, 'POST');
+        $postResponse = usenetNntpLine($fp);
+        $postCode = usenetNntpCode($postResponse);
+        if ($postCode === '340') {
+            $postProbe = true;
+            fclose($fp);
+            $fp = null;
+        } elseif (in_array($postCode, ['440', '480', '502'], true)) {
+            $postProbe = false;
+        }
+        if (isset($fp) && is_resource($fp)) {
+            usenetNntpWrite($fp, 'QUIT');
+            fclose($fp);
+        }
+
+        $authText = $credentialsConfigured
+            ? "NNTP authentication succeeded"
+            : "NNTP connection succeeded without credentials";
+        if ($postProbe === true) {
+            return([ "status" => 0, "message" => $authText . "; server accepts posting" ]);
+        }
+        if ($postProbe === false) {
+            return([ "status" => 1, "message" => $authText . ", but posting was rejected: " . $postResponse ]);
+        }
+        if ($bannerCode === '201' || $postCapability === false) {
+            return([ "status" => 1, "message" => $authText . ", but the server does not advertise posting" ]);
+        }
+        if ($postCapability === true) {
+            return([ "status" => 0, "message" => $authText . "; posting capability advertised" ]);
+        }
+        return([ "status" => 0, "message" => $authText . "; posting capability is unknown" ]);
+    } catch (Exception $e) {
+        if (isset($fp) && is_resource($fp)) {
+            fclose($fp);
+        }
+        return([ "status" => 1, "message" => $e->getMessage() ]);
+    }
+}
+
 $ret = [];
 if (isset($_REQUEST['cmd'])) {
     switch ($_REQUEST['cmd']) {
+        case "test":
+            {
+                $ret = usenetTestNntp($nyuuConfig);
+                break;
+            }
         case "usenet":
             {
                 ignore_user_abort(true);
