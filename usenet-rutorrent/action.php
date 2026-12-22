@@ -6,6 +6,7 @@ require_once(dirname(__FILE__) . "/../../php/cache.php");
 require_once(dirname(__FILE__) . "/../../php/settings.php");
 require_once(dirname(__FILE__) . "/../../php/which.php");
 require_once(dirname(__FILE__) . '/../_task/task.php');
+require_once(dirname(__FILE__) . '/server.php');
 eval(FileUtil::getPluginConf('usenet'));
 
 function usenetTaskError($error)
@@ -202,6 +203,11 @@ function usenetTestNntp($configPath)
 $ret = [];
 if (isset($_REQUEST['cmd'])) {
     switch ($_REQUEST['cmd']) {
+        case "saveconfig":
+            {
+                $ret = usenetSaveNyuuConfig($nyuuConfig, dirname(__FILE__) . '/nyuu.dist.json');
+                break;
+            }
         case "test":
             {
                 $ret = usenetTestNntp($nyuuConfig);

@@ -18,8 +18,17 @@ theUILang.usenetPar2Redundancy = "Redundancy";
 theUILang.usenetPost = "Post";
 theUILang.usenetTest = "Test NNTP";
 theUILang.usenetTestFailed = "NNTP connection test failed";
+theUILang.usenetServerSettings = "NNTP server";
+theUILang.usenetHost = "Host";
+theUILang.usenetPort = "Port";
+theUILang.usenetSsl = "Use SSL";
+theUILang.usenetUser = "Username";
+theUILang.usenetPassword = "Password";
+theUILang.usenetConnections = "Connections";
+theUILang.usenetArticleSize = "Article size";
+theUILang.usenetFrom = "From header";
+theUILang.usenetSettingsSaveFailed = "Failed to save NNTP settings";
 theUILang.usenetSaveNzb = "Save NZB";
 theUILang.usenetBadData = "Release comment and newsgroups are required";
 theUILang.usenetNoConfig = "Usenet plugin: server-side Nyuu configuration is missing";
-
 thePlugins.get("usenet").langLoaded();

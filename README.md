@@ -342,19 +342,22 @@ The image includes a `usenet` ruTorrent plugin which can post the data of a
 completed torrent to Usenet and produce an `.nzb` file. It uses Nyuu for NNTP
 posting and can optionally generate/post PAR2 recovery files with ParPar.
 
-On first start the container writes a sample configuration to
-`/data/rutorrent/usenet/nyuu.dist.json`. Copy it to
-`/data/rutorrent/usenet/nyuu.json`, edit the NNTP server, username, password,
-poster identity and default newsgroups, then restart the container:
+NNTP connection settings can be edited in ruTorrent under **Settings →
+Upload to Usenet**. The password field is write-only: after saving it is never
+returned to the browser, is not stored in task parameters, and is not written
+to task logs. The server-side configuration is stored atomically as
+`/data/rutorrent/usenet/nyuu.json` with mode `600`; changes apply immediately
+without restarting the container.
+
+Alternatively, copy the sample `/data/rutorrent/usenet/nyuu.dist.json` to
+`/data/rutorrent/usenet/nyuu.json` and edit it manually:
 
 ```shell
 cp /data/rutorrent/usenet/nyuu.dist.json /data/rutorrent/usenet/nyuu.json
 chmod 600 /data/rutorrent/usenet/nyuu.json
 ```
 
-The NNTP password stays in this server-side file: it is not sent to the
-browser, stored in task parameters, or written to task logs. After restart,
-right-click a completed torrent and choose **Upload to Usenet...**. Use
+Right-click a completed torrent and choose **Upload to Usenet...**. Use
 **Test NNTP** in the dialog to verify server connectivity, authentication and
 whether the server accepts posting before starting a large upload. The task
 window shows posting progress and offers the resulting NZB for download. The

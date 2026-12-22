@@ -1,5 +1,6 @@
 <?php
 
+require_once(dirname(__FILE__) . '/server.php');
 eval(FileUtil::getPluginConf($plugin["name"]));
 
 $theSettings->registerPlugin($plugin["name"], $pInfo["perms"]);
@@ -12,7 +13,4 @@ $jResult .= "plugin.usenetSettings = " . JSON::safeEncode([
     "volume" => $usenetArchiveVolumeSize,
     "redundancy" => $usenetPar2Redundancy,
 ]) . ";";
-
-if (empty($nyuuConfig) || !is_file($nyuuConfig)) {
-    $jResult .= "plugin.disable(); plugin.showError('theUILang.usenetNoConfig');";
-}
+$jResult .= "plugin.usenetServer = " . JSON::safeEncode(usenetPublicNyuuConfig($nyuuConfig)) . ";";
