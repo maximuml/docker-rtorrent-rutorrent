@@ -194,14 +194,13 @@ RUN make CXXFLAGS="-O2" LDFLAGS="-pthread"
 RUN install -D -m 755 unrar ${DIST_PATH}/usr/local/bin/unrar
 RUN tree ${DIST_PATH}
 
-FROM alpine:${ALPINE_VERSION} AS builder-usenet
+# ParPar 0.4.6 does not compile against Alpine 3.25's Node 26 package.
+FROM node:24-alpine AS builder-usenet
 ARG NYUU_VERSION
 ARG PARPAR_VERSION
 RUN apk --update --no-cache add \
     g++ \
     make \
-    nodejs \
-    npm \
     python3 \
   && mkdir -p /opt/usenet \
   && cd /opt/usenet \
@@ -212,6 +211,7 @@ RUN apk --update --no-cache add \
 FROM alpine:${ALPINE_VERSION}
 COPY --from=gosu /gosu /usr/local/bin/
 COPY --from=builder /dist /
+COPY --from=builder-usenet /usr/local/bin/node /usr/bin/node
 COPY --from=builder-usenet /opt/usenet/node_modules /opt/usenet/node_modules
 COPY --from=src-rutorrent --chown=nobody:nogroup /src /var/www/rutorrent
 COPY --from=src-geoip2-rutorrent --chown=nobody:nogroup /src /var/www/rutorrent/plugins/geoip2
@@ -248,7 +248,6 @@ RUN apk --update --no-cache add \
     mediainfo \
     ncurses \
     nginx \
-    nodejs \
     nginx-mod-http-dav-ext \
     nginx-mod-http-geoip2 \
     openssl \
