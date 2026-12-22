@@ -159,6 +159,7 @@ mkdir -p /data/geoip \
   /data/rutorrent/share/users \
   /data/rutorrent/share/torrents \
   /data/rutorrent/themes \
+  /data/rutorrent/usenet \
   /downloads/complete \
   /downloads/temp
 touch /passwd/rpc.htpasswd \
@@ -405,6 +406,18 @@ for pluginConfFile in /data/rutorrent/plugins-conf/*.php; do
   chown nobody:nogroup "/var/www/rutorrent/plugins/${pluginName}/conf.php"
 done
 
+echo "Checking usenet plugin configuration..."
+if [ -d "/var/www/rutorrent/plugins/usenet" ]; then
+  if [ ! -f /data/rutorrent/usenet/nyuu.dist.json ]; then
+    cp -f /var/www/rutorrent/plugins/usenet/nyuu.dist.json /data/rutorrent/usenet/nyuu.dist.json
+  fi
+  if [ -f /data/rutorrent/usenet/nyuu.json ]; then
+    chmod 600 /data/rutorrent/usenet/nyuu.json
+  fi
+else
+  echo "  WARNING: usenet plugin does not exist"
+fi
+
 echo "Checking ruTorrent custom themes..."
 themes=$(ls -l /data/rutorrent/themes | grep -E '^d' | awk '{print $9}')
 for theme in ${themes}; do
@@ -446,6 +459,7 @@ chown -R rtorrent:rtorrent \
   /data/rutorrent/plugins-conf \
   /data/rutorrent/share \
   /data/rutorrent/themes \
+  /data/rutorrent/usenet \
   /etc/rtorrent
 chmod 644 \
   /data/rtorrent/.rtorrent.rc \

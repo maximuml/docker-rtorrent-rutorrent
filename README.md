@@ -40,6 +40,7 @@ ___
   * [Bootstrap config `.rtlocal.rc`](#bootstrap-config-rtlocalrc)
   * [Override or add a ruTorrent plugin/theme](#override-or-add-a-rutorrent-plugintheme)
   * [Edit a ruTorrent plugin configuration](#edit-a-rutorrent-plugin-configuration)
+  * [Post torrents to Usenet](#post-torrents-to-usenet)
   * [Increase Docker timeout to allow rTorrent to shutdown gracefully](#increase-docker-timeout-to-allow-rtorrent-to-shutdown-gracefully)
   * [WAN IP address](#wan-ip-address)
   * [Configure rTorrent session saving](#configure-rtorrent-session-saving)
@@ -63,6 +64,7 @@ ___
 * Ability to add a custom ruTorrent plugin / theme
 * Allow persisting specific configuration for ruTorrent plugins
 * Vendored ruTorrent [GeoIP2 plugin](geoip2-rutorrent)
+* Vendored ruTorrent [Usenet plugin](usenet-rutorrent) powered by [Nyuu](https://github.com/animetosho/Nyuu) with optional [ParPar](https://github.com/animetosho/ParPar) recovery files
 * [mktorrent](https://github.com/pobrn/mktorrent) compiled from source for ruTorrent create plugin
 * [DumpTorrent](https://github.com/tomcdj71/dumptorrent) compiled from source for ruTorrent dump plugin
 * [Traefik](https://github.com/containous/traefik-library-image) Docker image as reverse proxy and creation/renewal of Let's Encrypt certificates (see [this template](examples/traefik))
@@ -333,6 +335,29 @@ $partitionDirectory = null;	// if null, then we will check rtorrent download dir
 
 > [!WARNING]
 > Container has to be restarted to propagate changes
+
+### Post torrents to Usenet
+
+The image includes a `usenet` ruTorrent plugin which can post the data of a
+completed torrent to Usenet and produce an `.nzb` file. It uses Nyuu for NNTP
+posting and can optionally generate/post PAR2 recovery files with ParPar.
+
+On first start the container writes a sample configuration to
+`/data/rutorrent/usenet/nyuu.dist.json`. Copy it to
+`/data/rutorrent/usenet/nyuu.json`, edit the NNTP server, username, password,
+poster identity and default newsgroups, then restart the container:
+
+```shell
+cp /data/rutorrent/usenet/nyuu.dist.json /data/rutorrent/usenet/nyuu.json
+chmod 600 /data/rutorrent/usenet/nyuu.json
+```
+
+The NNTP password stays in this server-side file: it is not sent to the
+browser, stored in task parameters, or written to task logs. After restart,
+right-click a completed torrent and choose **Upload to Usenet...**. The task
+window shows posting progress and offers the resulting NZB for download. The
+output directory field is optional; leave it empty to keep the NZB only as a
+task artifact.
 
 ### Increase Docker timeout to allow rTorrent to shutdown gracefully
 

@@ -1,0 +1,20 @@
+/*
+ * PLUGIN USENET
+ *
+ * English language file.
+ */
+
+theUILang.usenetUpload = "Upload to Usenet";
+theUILang.usenetPostSettings = "Post settings";
+theUILang.usenetComment = "Release/post comment";
+theUILang.usenetGroups = "Newsgroups";
+theUILang.usenetOutdir = "NZB output directory (optional)";
+theUILang.usenetPar2 = "PAR2 recovery";
+theUILang.usenetPar2Enabled = "Generate and post PAR2 files";
+theUILang.usenetPar2Redundancy = "Redundancy";
+theUILang.usenetPost = "Post";
+theUILang.usenetSaveNzb = "Save NZB";
+theUILang.usenetBadData = "Release comment and newsgroups are required";
+theUILang.usenetNoConfig = "Usenet plugin: server-side Nyuu configuration is missing";
+
+thePlugins.get("usenet").langLoaded();
