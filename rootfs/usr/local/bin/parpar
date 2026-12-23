@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/node /opt/usenet/node_modules/@animetosho/parpar/bin/parpar.js "$@"

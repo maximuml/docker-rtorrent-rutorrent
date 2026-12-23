@@ -26,6 +26,10 @@ ARG DUMPTORRENT_VERSION=v1.7.0
 ARG DUMPTORRENT_COMMIT=ddf988d3099637c93dc0247854ca711c0a2a0289
 # renovate: datasource=custom.unrar depName=unrar
 ARG UNRAR_VERSION=7.3.3
+# renovate: datasource=npm depName=nyuu
+ARG NYUU_VERSION=0.4.2
+# renovate: datasource=npm depName=@animetosho/parpar
+ARG PARPAR_VERSION=0.4.6
 
 # renovate: datasource=docker depName=alpine versioning=docker
 ARG ALPINE_VERSION=3.25
@@ -190,11 +194,29 @@ RUN make CXXFLAGS="-O2" LDFLAGS="-pthread"
 RUN install -D -m 755 unrar ${DIST_PATH}/usr/local/bin/unrar
 RUN tree ${DIST_PATH}
 
+# ParPar 0.4.6 does not compile against Alpine 3.25's Node 26 package.
+# Node 22 also keeps armv6/armv7 image builds available.
+FROM node:22-alpine AS builder-usenet
+ARG NYUU_VERSION
+ARG PARPAR_VERSION
+RUN apk --update --no-cache add \
+    g++ \
+    make \
+    python3 \
+  && mkdir -p /opt/usenet \
+  && cd /opt/usenet \
+  && npm init --yes \
+  && npm install --omit=dev nyuu@${NYUU_VERSION} @animetosho/parpar@${PARPAR_VERSION} \
+  && npm cache clean --force
+
 FROM alpine:${ALPINE_VERSION}
 COPY --from=gosu /gosu /usr/local/bin/
 COPY --from=builder /dist /
+COPY --from=builder-usenet /usr/local/bin/node /usr/bin/node
+COPY --from=builder-usenet /opt/usenet/node_modules /opt/usenet/node_modules
 COPY --from=src-rutorrent --chown=nobody:nogroup /src /var/www/rutorrent
 COPY --from=src-geoip2-rutorrent --chown=nobody:nogroup /src /var/www/rutorrent/plugins/geoip2
+COPY --chown=nobody:nogroup usenet-rutorrent /var/www/rutorrent/plugins/usenet
 COPY --from=src-mmdb /src /var/mmdb
 
 ENV PYTHONPATH="/var/www/rutorrent" \
@@ -210,6 +232,7 @@ RUN echo "net.core.rmem_max = 67108864" >> /etc/sysctl.conf \
   && sysctl -p
 
 RUN apk --update --no-cache add \
+    7zip \
     apache2-utils \
     bash \
     bind-tools \
