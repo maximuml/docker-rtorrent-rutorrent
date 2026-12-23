@@ -1,9 +1,8 @@
 <?php
 
-// Server-side Nyuu configuration. Keep this file outside the web root when possible:
-// it contains the NNTP login and password. A sample is installed next to it as
-// nyuu.dist.json by the Docker image.
-$nyuuConfig = '/data/rutorrent/usenet/nyuu.json';
+// Server-side Nyuu configuration. Override this path in conf.local.php if the
+// NNTP credentials should live outside the ruTorrent profile directory.
+$nyuuConfig = FileUtil::getSettingsPath() . '/usenet/nyuu.json';
 
 $pathToNyuu = 'nyuu';
 $pathToParpar = 'parpar';

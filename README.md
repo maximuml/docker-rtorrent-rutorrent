@@ -358,22 +358,22 @@ $partitionDirectory = null;	// if null, then we will check rtorrent download dir
 
 The image includes a `usenet` ruTorrent plugin which can post the data of a
 completed torrent to Usenet and produce an `.nzb` file. It uses Nyuu for NNTP
-posting and can optionally generate/post PAR2 recovery files with ParPar.
+posting and can optionally generate/post PAR2 recovery files with ParPar. The
+plugin is also available standalone as
+[`maximuml/rutorrent-usenet-plugin`](https://github.com/maximuml/rutorrent-usenet-plugin).
 
 NNTP connection settings can be edited in ruTorrent under **Settings →
 Upload to Usenet**. The password field is write-only: after saving it is never
 returned to the browser, is not stored in task parameters, and is not written
-to task logs. The server-side configuration is stored atomically as
-`/data/rutorrent/usenet/nyuu.json` with mode `600`; changes apply immediately
-without restarting the container.
+to task logs. The server-side configuration is written atomically with mode
+`600` in the active ruTorrent profile: usually
+`/data/rutorrent/share/settings/usenet/nyuu.json`, or
+`/data/rutorrent/share/users/<username>/settings/usenet/nyuu.json` when
+per-user settings are active. Changes apply immediately without restarting the
+container.
 
-Alternatively, copy the sample `/data/rutorrent/usenet/nyuu.dist.json` to
-`/data/rutorrent/usenet/nyuu.json` and edit it manually:
-
-```shell
-cp /data/rutorrent/usenet/nyuu.dist.json /data/rutorrent/usenet/nyuu.json
-chmod 600 /data/rutorrent/usenet/nyuu.json
-```
+Alternatively, copy the sample `nyuu.dist.json` from the plugin directory to
+that `usenet/nyuu.json` path and edit it manually.
 
 Right-click a completed torrent and choose **Upload to Usenet...**. Use
 **Test NNTP** in the dialog to verify server connectivity, authentication and
