@@ -195,7 +195,8 @@ RUN install -D -m 755 unrar ${DIST_PATH}/usr/local/bin/unrar
 RUN tree ${DIST_PATH}
 
 # ParPar 0.4.6 does not compile against Alpine 3.25's Node 26 package.
-FROM node:24-alpine AS builder-usenet
+# Node 22 also keeps armv6/armv7 image builds available.
+FROM node:22-alpine AS builder-usenet
 ARG NYUU_VERSION
 ARG PARPAR_VERSION
 RUN apk --update --no-cache add \
